@@ -1,0 +1,23 @@
+name: Release
+
+# A push to the "build" branch carries one new app file and its notes. This turns them into a release and removes the branch.
+on:
+  push:
+    branches: [build]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          version="$(cat VERSION)"
+          gh release create "v$version" FairCheck-*.exe SHA256SUMS --target main --title "Fair Check $version" --notes-file NOTES.md --latest
+          git push origin --delete build
